@@ -27,14 +27,14 @@ public class BigEnemyAI : MonoBehaviour
         }
     }
 
-    private void FixedUpdate() // ¹°¸® ¾÷µ¥ÀÌÆ®
+    private void FixedUpdate() // ì´ë™ ì—…ë°ì´íŠ¸
     {
         if (isDead)
         {
             enemyRigid.linearVelocity = Vector2.zero;
             return;
         }
-        // ÇÃ·¹ÀÌ¾î°¡ ¾øÀ¸¸é Ã£¾Æº¸°í ¾øÀ¸¸é Á¤Áö
+        // í”Œë ˆì´ì–´ë¥¼ ì°¾ì§€ ëª»í–ˆìœ¼ë©´ ë‹¤ì‹œ ì°¾ê¸° ì‹œë„
         if (playerTransform == null)
         {
             playerInfo = GameObject.FindWithTag("Player");
@@ -47,26 +47,26 @@ public class BigEnemyAI : MonoBehaviour
             }
         }
 
-        // ÇÃ·¹ÀÌ¾î À§Ä¡¸¦ ¸Å FixedUpdate¸¶´Ù °è»êÇØ¼­ µû¶ó¿Àµµ·Ï ¼³Á¤
+        // í”Œë ˆì´ì–´ ìœ„ì¹˜ë¥¼ ë§¤ FixedUpdateë§ˆë‹¤ ê³„ì‚°í•´ì„œ ì´ë™ë°©í–¥ ê°±ì‹ 
         moveDirection = (playerTransform.position - transform.position).normalized;
         enemyRigid.linearVelocity = moveDirection * moveSpeed;
 
         if (moveDirection.x > 0)
-            transform.rotation = Quaternion.Euler(0, 180, 0); //¿À¸¥ÂÊ ¹Ù¶óº¸±â
+            transform.rotation = Quaternion.Euler(0, 180, 0); // ì˜¤ë¥¸ìª½ ë°”ë¼ë³´ê¸°
         else if (moveDirection.x < 0)
-            transform.rotation = Quaternion.Euler(0, 0, 0); //¿ŞÂÊ ¹Ù¶óº¸±â
+            transform.rotation = Quaternion.Euler(0, 0, 0); // ì™¼ìª½ ë°”ë¼ë³´ê¸°
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     { 
         if (collision.gameObject.tag == "Player")
         {
-            //ÇÃ·¹ÀÌ¾î¿¡°Ô µ¥¹ÌÁö ÁÖ±â
+            // í”Œë ˆì´ì–´ì—ê²Œ ë°ë¯¸ì§€ ì£¼ê¸°
             PlayerMovement playerMovement = collision.gameObject.GetComponent<PlayerMovement>();
             if (playerMovement != null)
             {
-                playerMovement.TakeDamage(5); //5 µ¥¹ÌÁö ÁÖ±â
-                Destroy(gameObject); //Àû ÆÄ±«
+                playerMovement.TakeDamage(5); // 5 ë°ë¯¸ì§€ ì£¼ê¸°
+                Destroy(gameObject); // ì  íŒŒê´´
             }
         }
     }
@@ -75,12 +75,12 @@ public class BigEnemyAI : MonoBehaviour
     {
         if (collision.gameObject.tag == "Bullet")
         {
-            //ÃÑ¾Ë¿¡ ¸ÂÀ¸¸é ±× ÀÚ¸®¿¡¼­ ¸ØÃá µÚ Á×´Â ¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ÈÄ ÆÄ±«
+            // ì´ì•Œì— ë§ìœ¼ë©´ ê·¸ ìë¦¬ì—ì„œ ë©ˆì¶”ê³  ì£½ëŠ” ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ í›„ íŒŒê´´
             isDead = true;
-            enemyRigid.linearVelocity = Vector2.zero; //¸ØÃß±â
+            enemyRigid.linearVelocity = Vector2.zero; // ë©ˆì¶”ê¸°
             animator?.SetTrigger("isDead");
-            Destroy(gameObject,0.5f); //Àû ÆÄ±«
-            GameManager.instance.playerScore += 1; //Å³ ½ºÄÚ¾î Áõ°¡
+            Destroy(gameObject,0.5f); // 0.5ì´ˆ í›„ íŒŒê´´
+            GameManager.instance.playerScore += 1; // í‚¬ ìŠ¤ì½”ì–´ ì¦ê°€
         }
     }
 }

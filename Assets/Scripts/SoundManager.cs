@@ -2,12 +2,12 @@ using UnityEngine;
 
 public class SoundManager : MonoBehaviour
 {
-    AudioSource audioSource; //¿Àµğ¿À¼Ò½º ´ãÀ» º¯¼ö
+    AudioSource audioSource; // ì˜¤ë””ì˜¤ì†ŒìŠ¤ ì°¸ì¡°
 
     void Start()
     {
-        audioSource = GetComponent<AudioSource>(); //½ÇÁ¦ ¿Àµğ¿ÀÄÄÆ÷³ÍÆ® ´ã±â
-        audioSource.loop = true; //¹İº¹À» ÂüÀ¸·Î
+        audioSource = GetComponent<AudioSource>(); // ì˜¤ë””ì˜¤ì†ŒìŠ¤ ì»´í¬ë„ŒíŠ¸ ì–»ê¸°
+        audioSource.loop = true; // ë°˜ë³µì¬ìƒ ì„¤ì •
     }
 
     void Update()

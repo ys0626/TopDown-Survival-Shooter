@@ -2,8 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using static UnityEngine.Rendering.DebugUI;
-using UnityEngine.Events;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -17,9 +15,12 @@ public class PlayerMovement : MonoBehaviour
     public GameObject playerMuzzle;
     public float bulletSpeed = 10f;
 
+    public int bulletPierceCount = 0; // 관통 가능 횟수 (스킬로 누적)
+    public float bulletSizeMultiplier = 1f;
+
     private Vector2 inputVec;
     private Vector2 lookVec;
-    private Vector3 moveDirection;
+
     Animator animator;
 
     private int facingright;
@@ -30,7 +31,6 @@ public class PlayerMovement : MonoBehaviour
     private SpriteRenderer spriteRenderer;
 
     AudioSource audioSource;
-    public AudioClip shootSound;
 
 
     void Start()
@@ -52,16 +52,16 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        if (GameManager.instance.isPause || GameManager.instance.isOver || GameManager.instance.isClear)
+        if (GameManager.instance.isPause || GameManager.instance.isOver || GameManager.instance.isClear || GameManager.instance.isSkillSelecting)
             return;
 
         shootElapsedTime += Time.deltaTime;
 
-        // �ִϸ��̼� ó��
+        // 플레이어가 이동 중인지 여부를 애니메이터에 전달
         bool isMoving = inputVec != Vector2.zero;
         animator?.SetBool("isMoving", isMoving);
 
-        // �¿� ���� ó��: ���콺(lookVec)�� x���� �켱 ���, ������ ���� �Է�(inputVec.x)���� ó��
+        // 플레이어가 바라보는 방향에 따라 스프라이트를 뒤집기
         if (spriteRenderer != null)
         {
             if (Mathf.Abs(lookVec.x) > 0.01f)
@@ -81,20 +81,19 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // ���� ��� �̵��� FixedUpdate���� ó��
+        // 안정적인 이동을 위해 FixedUpdate에서 이동 처리
         myRigid.linearVelocity = inputVec * movePower;
     }
 
     public void OnMove(InputValue value)
     {
         inputVec = value.Get<Vector2>().normalized;
-        // moveDirection�� z�� 0���� ���� (3D ȸ������ ���� ������ ����)
-        moveDirection = new Vector3(inputVec.x, inputVec.y, 0);
     }
 
     public void OnShoot(InputValue value)
     {
-        if (shootElapsedTime >= shootCoolTime)
+        bool canAct = !(GameManager.instance.isPause || GameManager.instance.isOver || GameManager.instance.isClear || GameManager.instance.isSkillSelecting);
+        if (canAct && shootElapsedTime >= shootCoolTime)
         {
             Shoot();
         }
@@ -113,9 +112,9 @@ public class PlayerMovement : MonoBehaviour
         lookVec = (worldPos - (Vector2)transform.position).normalized;
     }
 
-    private void LateUpdate() // ī�޶� ��ġ�� �÷��̾� ��ġ�� �°� ������Ʈ
+    private void LateUpdate() // 카메라 위치를 플레이어 위치에 맞게 업데이트
     {
-        if (GameManager.instance.isPause || GameManager.instance.isOver || GameManager.instance.isClear)
+        if (GameManager.instance.isPause || GameManager.instance.isOver || GameManager.instance.isClear || GameManager.instance.isSkillSelecting)
             return;
 
         mainCamera.transform.position = new Vector3(transform.position.x, transform.position.y, -10);
@@ -144,6 +143,22 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    public void IncreaseMaxHealth(int amount)
+    {
+        maxPlayerHealth += amount;
+        playerHealth += amount; // 최대 체력 증가 시 현재 체력도 함께 증가하도록 수정
+    }
+
+    public void AddBulletPierce(int amount) // 관통 횟수 누적
+    {
+        bulletPierceCount += amount;
+    }
+
+    public void IncreaseBulletSize(float multiplier) // 총알 크기 증가
+    {
+        bulletSizeMultiplier *= multiplier;
+    }
+
     public int GetHP()
     {
         return playerHealth;
@@ -165,6 +180,14 @@ public class PlayerMovement : MonoBehaviour
 
         GameObject bullet;
         bullet = Instantiate(playerBullet, playerMuzzle.transform.position, Quaternion.identity);
+        bullet.transform.localScale *= bulletSizeMultiplier;
+
+        BulletController bulletController = bullet.GetComponent<BulletController>();
+        if (bulletController != null)
+        {
+            bulletController.pierceCount = bulletPierceCount;
+        }
+
         Rigidbody2D bulletRigid = bullet.GetComponent<Rigidbody2D>();
         bulletRigid.linearVelocity = fireDir * bulletSpeed;
         shootElapsedTime = 0f;

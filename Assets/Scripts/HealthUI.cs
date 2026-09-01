@@ -3,32 +3,30 @@ using UnityEngine;
 
 public class HealthUI : MonoBehaviour
 {
-    Image hpImage; //ÀÌ¹ÌÁö ÄÄÆ÷³ÍÆ® ´ãÀ» º¯¼ö
-    PlayerMovement playerMovement; //ÇÃ·¹ÀÌ¾îÀÇ Ã¼·Â Á¤º¸¸¦ °¡Á®¿À±â À§ÇÑ º¯¼ö    
-    float playerMaxHP; //ÇÃ·¹ÀÌ¾îÀÇ ÃÖ´ë Ã¼·ÂÀ» ´ãÀ» º¯¼ö
-    float playerCurrHP; //ÇÃ·¹ÀÌ¾îÀÇ ÇöÀç Ã¼·Â ´ãÀ» º¯¼ö
+    Image hpImage; // ì²´ë ¥ë°” ì´ë¯¸ì§€ ì»´í¬ë„ŒíŠ¸ ì°¸ì¡°
+    PlayerMovement playerMovement; // í”Œë ˆì´ì–´ì˜ ì²´ë ¥ ì •ë³´ë¥¼ ê°€ì ¸ì˜¤ê¸° ìœ„í•œ ì°¸ì¡°
+    float playerMaxHP; // í”Œë ˆì´ì–´ì˜ ìµœëŒ€ ì²´ë ¥
+    float playerCurrHP; // í”Œë ˆì´ì–´ì˜ í˜„ì¬ ì²´ë ¥
     GameManager gm;
 
     void Start()
     {
-        hpImage = GetComponent<Image>(); //ÀÌ¹ÌÁö ÄÄÆ÷³ÍÆ® ´ã±â
-        playerMovement = GetComponentInParent<PlayerMovement>(); //ºÎ¸ğ ¿ÀºêÁ§Æ®¿¡¼­ PlayerMovement ÄÄÆ÷³ÍÆ® Ã£±â
+        hpImage = GetComponent<Image>(); // ì´ë¯¸ì§€ ì»´í¬ë„ŒíŠ¸ ì°¾ê¸°
+        playerMovement = GetComponentInParent<PlayerMovement>(); // ë¶€ëª¨ ì˜¤ë¸Œì íŠ¸ì—ì„œ PlayerMovement ì°¾ê¸°
         if (playerMovement == null)
         {
-            Debug.LogError("[HealthUI] PlayerMovement ÄÄÆ÷³ÍÆ®¸¦ Ã£Áö ¸øÇß½À´Ï´Ù. ÇÃ·¹ÀÌ¾î¿¡ PlayerMovement°¡ ÀÖ´ÂÁö È®ÀÎÇÏ¼¼¿ä.");
+            Debug.LogError("[HealthUI] PlayerMovement ì»´í¬ë„ŒíŠ¸ë¥¼ ì°¾ì§€ ëª»í–ˆìŠµë‹ˆë‹¤. í”Œë ˆì´ì–´ì— PlayerMovementê°€ ìˆëŠ”ì§€ í™•ì¸í•˜ì„¸ìš”.");
             enabled = false;
             return;
         }
-        playerMaxHP = playerMovement.GetMaxHP(); //ÃÖ´ë Ã¼·Â ´ã¾ÆµÎ±â
-        Debug.Log($"[HealthUI] ÇÃ·¹ÀÌ¾î ÃÖ´ë Ã¼·Â: {playerMaxHP}");
-        playerCurrHP = playerMaxHP; //ÃÊ±â ÇöÀç Ã¼·ÂÀº ÃÖ´ë Ã¼·Â°ú µ¿ÀÏ
-        Debug.Log($"[HealthUI] ÃÊ±â ÇÃ·¹ÀÌ¾î Ã¼·Â: {playerCurrHP}");
+        playerMaxHP = playerMovement.GetMaxHP(); // ìµœëŒ€ ì²´ë ¥ ì €ì¥
+        playerCurrHP = playerMaxHP; // ì´ˆê¸° í˜„ì¬ ì²´ë ¥ì€ ìµœëŒ€ ì²´ë ¥ê³¼ ë™ì¼
         gm = GameManager.instance;
     }
 
     void Update()
     {
-        //°ÔÀÓÀÌ ÁøÇàÁßÀÌ¸é ÇöÀç Ã¼·ÂÀ» °¡Á®¿À°í ¾Æ´Ï¸é 0À¸·Î ¼³Á¤
+        // ê²Œì„ ì˜¤ë²„ ìƒíƒœê°€ ì•„ë‹ˆë©´ í˜„ì¬ ì²´ë ¥ì„ ê°€ì ¸ì˜¤ê³ , ì˜¤ë²„ë©´ 0ìœ¼ë¡œ ì„¤ì •
         if (gm.isOver == false)
         {
             playerCurrHP = playerMovement != null ? playerMovement.GetHP() : 0;
@@ -40,6 +38,6 @@ public class HealthUI : MonoBehaviour
 
         float toFill = playerMaxHP > 0 ? (playerCurrHP / playerMaxHP) : 0f;
 
-        hpImage.fillAmount = Mathf.Clamp01(toFill); //ÁÖ¾îÁø °ªÀÌ 0°ú 1 »çÀÌ·Î Á¦ÇÑµÇµµ·Ï ¼³Á¤
+        hpImage.fillAmount = Mathf.Clamp01(toFill); // 0~1 ì‚¬ì´ë¡œ ê°’ ì œí•œ
     }
 }

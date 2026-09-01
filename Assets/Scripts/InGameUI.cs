@@ -60,6 +60,7 @@ public class InGameUI : MonoBehaviour
     public void ReturnTitle()
     {
         GameManager.instance.ResetGame();
+        GameManager.instance.isPause = true; // 타이틀 화면에 머무는 동안 타이머 정지
         Time.timeScale = 1f;
         changer.SceneChange("Title");
     }

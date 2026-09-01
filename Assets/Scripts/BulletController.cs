@@ -11,24 +11,34 @@ public class BulletController : MonoBehaviour
     AudioSource soundManagerAudioSource;
     public AudioClip deadSound;
 
+    public int pierceCount = 0; // ê´€í†µ ê°€ëŠ¥ íšŸìˆ˜ (ìŠ¤í‚¬ë¡œ ëˆ„ì ë¨)
+
     void Start()
     {
-        lifetime = 0.5f; //0.5ÃÊ µ¿¾È »ıÁ¸
+        lifetime = 0.5f; // 0.5ì´ˆ í›„ ì´ì•Œ ìë™ íŒŒê´´
         Destroy(gameObject, lifetime);
         soundManagerAudioSource = GameObject.Find("SoundManager").GetComponent<AudioSource>();
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.tag == "Enemy") //collision.CompareTag("Enemy") µµ °¡´É
+        if (collision.gameObject.tag == "Enemy")
         {
-            Destroy(gameObject); //ÃÑ¾Ë ÆÄ±«
             soundManagerAudioSource.PlayOneShot(deadSound, 0.5f);
+
+            if (pierceCount > 0)
+            {
+                pierceCount--; // ê´€í†µ íšŸìˆ˜ 1 ì†Œëª¨í•˜ê³  ê³„ì† ë¹„í–‰
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
         }
 
         if (collision.CompareTag("Wall"))
         {
-            Destroy(gameObject); //ÃÑ¾Ë ÆÄ±«
+            Destroy(gameObject); // ì´ì•Œ íŒŒê´´
         }
     }
 }

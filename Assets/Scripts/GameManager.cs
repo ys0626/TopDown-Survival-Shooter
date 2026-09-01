@@ -1,16 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SocialPlatforms.Impl;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
 
-    public int playerScore; // ÇÃ·¹ÀÌ¾îÀÇ Á¡¼ö º¯¼ö
+    public int playerScore;
     public bool isOver;
     public bool isPause;
     public bool isClear;
+    public bool isSkillSelecting;
 
     public float timer;
     public float givenTime;
@@ -23,7 +23,7 @@ public class GameManager : MonoBehaviour
     public AudioClip gameOverSound;
     public AudioClip gameClearSound;
 
-    private void Awake() // °ÔÀÓ¸Å´ÏÀú ½Ì±ÛÅæ ±¸Çö
+    private void Awake() // ì‹±ê¸€í†¤ íŒ¨í„´ êµ¬í˜„
     {
         if (instance == null)
         {
@@ -42,7 +42,8 @@ public class GameManager : MonoBehaviour
         isOver = false;
         isClear = false;
         isPause = false;
-        givenTime = 150; // °ÔÀÓ ½ÃÀÛ ½Ã ½Ã°£ ÃÊ±âÈ­
+        isSkillSelecting = false;
+        givenTime = 150; // 150ì´ˆë¡œ ì„¤ì •
         timer = 0f;
         gameCountdown = givenTime;
         soundManagerAudioSource = GameObject.Find("SoundManager").GetComponent<AudioSource>();
@@ -51,7 +52,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        // ÀÏ½ÃÁ¤Áö/¿À¹ö/Å¬¸®¾î »óÅÂ¿¡¼­´Â Å¸ÀÌ¸Ó ÁøÇà ±İÁö
+        
         if (isPause || isOver || isClear)
             return;
 
@@ -95,6 +96,7 @@ public class GameManager : MonoBehaviour
         isOver = false;
         isClear = false;
         isPause = false;
+        isSkillSelecting = false;
         playerScore = 0;
         timer = 0f;
         gameCountdown = givenTime;

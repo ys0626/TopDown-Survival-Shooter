@@ -17,6 +17,10 @@ public class TitleUI : MonoBehaviour
 
     public void GameStart()
     {
+        if (GameManager.instance != null)
+        {
+            GameManager.instance.isPause = false;
+        }
         changer.SceneChange("Stage");
     }
 
